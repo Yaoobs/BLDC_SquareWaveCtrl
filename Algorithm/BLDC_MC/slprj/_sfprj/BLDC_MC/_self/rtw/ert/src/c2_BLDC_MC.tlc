@@ -1,0 +1,46 @@
+%implements "chartSource" "C"
+%function ChartConfig(block, system) void
+  %createrecord chartConfiguration { ...
+          executeAtInitialization  0 ...
+  }
+  %return chartConfiguration
+%endfunction
+%function ChartDataMap(block, system) void
+  %createrecord ChartDataElements {\
+    NumChartData   4 \
+    ChartDataDefaults {\
+      RecordType   "ChartData"\
+      Dimensions   []\
+      IsTestPoint  0\
+    }\
+    ChartData {\
+      Name         "LastHallCurrentCnt"\
+      Description  "ChartLocal"\
+      SFName       ""\
+      Path         "LastHallCurrentCnt"\
+      SrcLocation  ""\
+    }\
+    ChartData {\
+      Name         "LastHallUpdateCnt"\
+      Description  "ChartLocal"\
+      SFName       ""\
+      Path         "LastHallUpdateCnt"\
+      SrcLocation  ""\
+    }\
+    ChartData {\
+      Name         "LastClearTIMCntFlag"\
+      Description  "ChartLocal"\
+      SFName       ""\
+      Path         "LastClearTIMCntFlag"\
+      SrcLocation  ""\
+    }\
+    ChartData {\
+      Name         "LastHallStatus"\
+      Description  "ChartLocal"\
+      SFName       ""\
+      Path         "LastHallStatus"\
+      SrcLocation  ""\
+    }\
+  }
+  %return ChartDataElements
+%endfunction
