@@ -2,29 +2,43 @@
 #include "os.h"
 #include "BLDC_MC.h"
 
-uint32_t PWMUpdateCnt = 0;                  /* PWM ¸üĞÂÖĞ¶Ï¼ÆÊı */
+uint32_t PWMUpdateCnt = 0;                  /* PWM æ›´æ–°ä¸­æ–­è®¡æ•° */
 
-/* ÉèÖÃÈıÏàÉÏÇÅ PWM Õ¼¿Õ±Èº¯Êı */
+void os_init()
+{
+	/* å¯åŠ¨ TIM1 è®¡æ•° + æ›´æ–°ä¸­æ–­ï¼ˆè¾“å‡ºä»æŒ‰ SD_MosCtr æ§åˆ¶ï¼‰ */
+	HAL_TIM_Base_Start_IT(&htim1);
+
+	/* å¯åŠ¨ä¸‰è·¯éœå°”è¾“å…¥æ•è· */
+	HAL_TIM_IC_Start_IT(&htim5, TIM_CHANNEL_1);
+	HAL_TIM_IC_Start_IT(&htim5, TIM_CHANNEL_2);
+	HAL_TIM_IC_Start_IT(&htim5, TIM_CHANNEL_3);
+
+	/* ä½¿èƒ½ TIM5 æ›´æ–°ä¸­æ–­ï¼Œä¾› 10 ms æº¢å‡ºè®¡æ•°ä½¿ç”¨ */
+	__HAL_TIM_ENABLE_IT(&htim5, TIM_IT_UPDATE);
+}
+
+/* è®¾ç½®ä¸‰ç›¸ä¸Šæ¡¥ PWM å ç©ºæ¯”å‡½æ•° */
 void UpperBridageCtrl(float U_PWM, float V_PWM, float W_PWM)
 {
     uint16_t U_ccr;
     uint16_t V_ccr;
     uint16_t W_ccr;
 
-    U_ccr = (uint16_t)((U_PWM) * 10499);                            /* Ëõ·Åµ½ CCR Öµ£¬ARR = 10499£¬62.5us */
+    U_ccr = (uint16_t)((U_PWM) * 10499);                            /* ç¼©æ”¾åˆ° CCR å€¼ï¼ŒARR = 10499ï¼Œ62.5us */
     V_ccr = (uint16_t)((V_PWM) * 10499);
     W_ccr = (uint16_t)((W_PWM) * 10499);
 
-    __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_1, U_ccr);   /* ¸üĞÂ U Ïà CCR */
-    __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_2, V_ccr);   /* ¸üĞÂ V Ïà CCR */
-    __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_3, W_ccr);   /* ¸üĞÂ W Ïà CCR */
+    __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_1, U_ccr);   /* æ›´æ–° U ç›¸ CCR */
+    __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_2, V_ccr);   /* æ›´æ–° V ç›¸ CCR */
+    __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_3, W_ccr);   /* æ›´æ–° W ç›¸ CCR */
 }
 
- /*UVWÈıÏàµÍ±ßMos¿ØÖÆº¯Êı*/
+ /*UVWä¸‰ç›¸ä½è¾¹Mosæ§åˆ¶å‡½æ•°*/
 void LowerBridageCtrl(uint8_t U,uint8_t V,uint8_t W)
 {
 
- //UÏàµÍ±ßMos¿ØÖÆ
+ //Uç›¸ä½è¾¹Mosæ§åˆ¶
  if(U==0){
  
 	 HAL_GPIO_WritePin(GPIOB,GPIO_PIN_13,GPIO_PIN_RESET);
@@ -36,7 +50,7 @@ void LowerBridageCtrl(uint8_t U,uint8_t V,uint8_t W)
 	 
  }
 
- //VÏàµÍ±ßMos¿ØÖÆ
+ //Vç›¸ä½è¾¹Mosæ§åˆ¶
  if(V==0){
  
 	 HAL_GPIO_WritePin(GPIOB,GPIO_PIN_14,GPIO_PIN_RESET);
@@ -48,7 +62,7 @@ void LowerBridageCtrl(uint8_t U,uint8_t V,uint8_t W)
 	 
  }	
  
- //WÏàµÍ±ßMos¿ØÖÆ
+ //Wç›¸ä½è¾¹Mosæ§åˆ¶
  if(W==0){
  
 	 HAL_GPIO_WritePin(GPIOB,GPIO_PIN_15,GPIO_PIN_RESET);
@@ -63,24 +77,24 @@ void LowerBridageCtrl(uint8_t U,uint8_t V,uint8_t W)
 	
 }
 
-uint32_t  HallTIMUpdateCnt = 0;                  /*HALL¶¨Ê±Æ÷TIM5¸üĞÂÖĞ¶Ï¼ÆÊı*/
-uint32_t  HallICCnt = 0;                         /*HALL¶¨Ê±Æ÷TIM5ÊäÈë²¶»ñÖĞ¶Ï¼ÆÊı*/
+uint32_t  HallTIMUpdateCnt = 0;                  /*HALLå®šæ—¶å™¨TIM5æ›´æ–°ä¸­æ–­è®¡æ•°*/
+uint32_t  HallICCnt = 0;                         /*HALLå®šæ—¶å™¨TIM5è¾“å…¥æ•è·ä¸­æ–­è®¡æ•°*/
 
-/* ¶¨Ê±Æ÷ÊäÈë²¶»ñÖĞ¶Ï´¦Àí»Øµ÷º¯Êı */
+/* å®šæ—¶å™¨è¾“å…¥æ•è·ä¸­æ–­å¤„ç†å›è°ƒå‡½æ•° */
 void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim)
 {
 
     if (htim->Instance == TIM5)
     {
-			HallICCnt++;                                                  //»ô¶ûÊäÈë²¶»ñ¼ÆÊıÖµ£¬ÓÃÓÚµ÷ÊÔÓÃ
-			HallCurrentCnt = __HAL_TIM_GET_COUNTER(htim);                 //»ñÈ¡µ±Ç°¼ÆÊıÆ÷ÀïÃæµÄ¼ÆÊıÖµ£¬ÓÃÓÚ¼ÆËã×ªËÙ
-			HallUpdateCnt = HallTIMUpdateCnt;                             //¶ÁÈ¡¸üĞÂÖĞ¶ÏµÄ¼ÆÊı(PWMÀïÃæ¼ÆÊı)£¬ÓÃÓÚ¼ÆËã×ªËÙ
-      Hall1_Level = (uint8_t)HAL_GPIO_ReadPin(GPIOH,GPIO_PIN_10);   //¶ÁÈ¡HAL_A×´Ì¬
-      Hall2_Level = (uint8_t)HAL_GPIO_ReadPin(GPIOH,GPIO_PIN_11);   //¶ÁÈ¡HAL_B×´Ì¬
-      Hall3_Level = (uint8_t)HAL_GPIO_ReadPin(GPIOH,GPIO_PIN_12);   //¶ÁÈ¡HAL_C×´Ì¬
+			HallICCnt++;                                                  //éœå°”è¾“å…¥æ•è·è®¡æ•°å€¼ï¼Œç”¨äºè°ƒè¯•ç”¨
+			HallCurrentCnt = __HAL_TIM_GET_COUNTER(htim);                 //è·å–å½“å‰è®¡æ•°å™¨é‡Œé¢çš„è®¡æ•°å€¼ï¼Œç”¨äºè®¡ç®—è½¬é€Ÿ
+			HallUpdateCnt = HallTIMUpdateCnt;                             //è¯»å–æ›´æ–°ä¸­æ–­çš„è®¡æ•°(PWMé‡Œé¢è®¡æ•°)ï¼Œç”¨äºè®¡ç®—è½¬é€Ÿ
+      Hall1_Level = (uint8_t)HAL_GPIO_ReadPin(GPIOH,GPIO_PIN_10);   //è¯»å–HAL_AçŠ¶æ€
+      Hall2_Level = (uint8_t)HAL_GPIO_ReadPin(GPIOH,GPIO_PIN_11);   //è¯»å–HAL_BçŠ¶æ€
+      Hall3_Level = (uint8_t)HAL_GPIO_ReadPin(GPIOH,GPIO_PIN_12);   //è¯»å–HAL_CçŠ¶æ€
 
 			
-		  //µ÷ÓÃHALL²¶»ñÖĞ¶ÏµÄº¯Êı
+		  //è°ƒç”¨HALLæ•è·ä¸­æ–­çš„å‡½æ•°
       Task_HALLInterrup();
 
 			
@@ -91,61 +105,101 @@ void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim)
 }
 
 /**
- * @brief  HAL¿âµÄ¶¨Ê±Æ÷¸üĞÂÖĞ¶Ï»Øµ÷º¯Êı£¨TIM1 Óë TIM5 ¹²ÓÃ£©
+ * @brief  HALåº“çš„å®šæ—¶å™¨æ›´æ–°ä¸­æ–­å›è°ƒå‡½æ•°ï¼ˆTIM1 ä¸ TIM5 å…±ç”¨ï¼‰
  */
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 {
     if (htim->Instance == TIM1)
     {
-        PWMUpdateCnt++;                                                 /* PWM¸üĞÂÖĞ¶Ï¼ÆÊı */
+        PWMUpdateCnt++;                                                 /* PWMæ›´æ–°ä¸­æ–­è®¡æ•° */
 
-        /* ¶ÁÈ¡ÈıÂ·»ô¶ûµçÆ½£¬¹© Task_PWMInterrup() Ê¹ÓÃ */
-        Hall1_Level = (uint8_t)HAL_GPIO_ReadPin(GPIOH, GPIO_PIN_10);    /* U Ïà»ô¶û */
-        Hall2_Level = (uint8_t)HAL_GPIO_ReadPin(GPIOH, GPIO_PIN_11);    /* V Ïà»ô¶û */
-        Hall3_Level = (uint8_t)HAL_GPIO_ReadPin(GPIOH, GPIO_PIN_12);    /* W Ïà»ô¶û */
+        /* è¯»å–ä¸‰è·¯éœå°”ç”µå¹³ï¼Œä¾› Task_PWMInterrup() ä½¿ç”¨ */
+        Hall1_Level = (uint8_t)HAL_GPIO_ReadPin(GPIOH, GPIO_PIN_10);    /* U ç›¸éœå°” */
+        Hall2_Level = (uint8_t)HAL_GPIO_ReadPin(GPIOH, GPIO_PIN_11);    /* V ç›¸éœå°” */
+        Hall3_Level = (uint8_t)HAL_GPIO_ReadPin(GPIOH, GPIO_PIN_12);    /* W ç›¸éœå°” */
 
-        //PWM¸üĞÂÖĞ¶Ïµ÷ÓÃµÄº¯Êı£¬Ò²¾ÍÊÇ62.5usµ÷ÓÃÒ»´Î
+        //PWMæ›´æ–°ä¸­æ–­è°ƒç”¨çš„å‡½æ•°ï¼Œä¹Ÿå°±æ˜¯62.5usè°ƒç”¨ä¸€æ¬¡
         Task_PWMInterrup();
 
 			
 			
-        /* ¸üĞÂÇÅÇıĞ¾Æ¬µÄÊ¹ÄÜ */
+        /* æ›´æ–°æ¡¥é©±èŠ¯ç‰‡çš„ä½¿èƒ½ */
         SD_CTR(SD_MosCtr);
 
-        /* ¸ù¾İ SD_MosCtr ÇĞ»» PWM Í¨µÀÊä³ö */
+        /* æ ¹æ® SD_MosCtr åˆ‡æ¢ PWM é€šé“è¾“å‡º */
         if (SD_MosCtr == 1)
         {
-            /* ´ÓÍ£µ½¿ªµÄË²¼ä£ºCNT ¹éÁã + Á¢¼´¸üĞÂ */
-            __HAL_TIM_SET_COUNTER(&htim1, 0);                          /* CNT ÇåÁã£¬´ÓÖÜÆÚÆğµã¿ªÊ¼ */
-            HAL_TIM_GenerateEvent(&htim1, TIM_EVENTSOURCE_UPDATE);     /* Á¢¿Ì²úÉúÒ»´Î¡°¸üĞÂ¡±ÊÂ¼ş£¬°ÑÔ¤×°ÔØµÄ CCR °áµ½Ó°×Ó¼Ä´æÆ÷£¬ÈÃĞÂÕ¼¿Õ±ÈÂíÉÏÉúĞ§ */
+            /* ä»åœåˆ°å¼€çš„ç¬é—´ï¼šCNT å½’é›¶ + ç«‹å³æ›´æ–° */
+            __HAL_TIM_SET_COUNTER(&htim1, 0);                          /* CNT æ¸…é›¶ï¼Œä»å‘¨æœŸèµ·ç‚¹å¼€å§‹ */
+            HAL_TIM_GenerateEvent(&htim1, TIM_EVENTSOURCE_UPDATE);     /* ç«‹åˆ»äº§ç”Ÿä¸€æ¬¡â€œæ›´æ–°â€äº‹ä»¶ï¼ŒæŠŠé¢„è£…è½½çš„ CCR æ¬åˆ°å½±å­å¯„å­˜å™¨ï¼Œè®©æ–°å ç©ºæ¯”é©¬ä¸Šç”Ÿæ•ˆ */
 
-            /* Ê¹ÄÜÈı¸ö PWM Ö÷Êä³öÍ¨µÀ */
-            TIM_CCxChannelCmd(TIM1, TIM_CHANNEL_1, TIM_CCx_ENABLE);             /* U ÏàÉÏÇÅ */
-            TIM_CCxChannelCmd(TIM1, TIM_CHANNEL_2, TIM_CCx_ENABLE);             /* V ÏàÉÏÇÅ */
-            TIM_CCxChannelCmd(TIM1, TIM_CHANNEL_3, TIM_CCx_ENABLE);             /* W ÏàÉÏÇÅ */
-            __HAL_TIM_MOE_ENABLE(&htim1);                              /* ¸ß¼¶¶¨Ê±Æ÷±ØĞëÊ¹ÄÜ MOE */
+            /* ä½¿èƒ½ä¸‰ä¸ª PWM ä¸»è¾“å‡ºé€šé“ */
+            TIM_CCxChannelCmd(TIM1, TIM_CHANNEL_1, TIM_CCx_ENABLE);             /* U ç›¸ä¸Šæ¡¥ */
+            TIM_CCxChannelCmd(TIM1, TIM_CHANNEL_2, TIM_CCx_ENABLE);             /* V ç›¸ä¸Šæ¡¥ */
+            TIM_CCxChannelCmd(TIM1, TIM_CHANNEL_3, TIM_CCx_ENABLE);             /* W ç›¸ä¸Šæ¡¥ */
+            __HAL_TIM_MOE_ENABLE(&htim1);                              /* é«˜çº§å®šæ—¶å™¨å¿…é¡»ä½¿èƒ½ MOE */
         }
         else
         {
-            /* ´Ó¿ªµ½Í££ºÖ»¹ØÍ¨µÀ£¬²»¶¯ CEN£¬±£Ö¤¼ÆÊıÆ÷¼ÌĞøÅÜ¡¢¸üĞÂÖĞ¶Ï¼ÌĞø´¥·¢ */
-            TIM_CCxChannelCmd(TIM1, TIM_CHANNEL_1, TIM_CCx_DISABLE);            /* ¹Ø U ÏàÉÏÇÅ */
-            TIM_CCxChannelCmd(TIM1, TIM_CHANNEL_2, TIM_CCx_DISABLE);            /* ¹Ø V ÏàÉÏÇÅ */
-            TIM_CCxChannelCmd(TIM1, TIM_CHANNEL_3, TIM_CCx_DISABLE);            /* ¹Ø W ÏàÉÏÇÅ */
-            __HAL_TIM_MOE_DISABLE(&htim1);                             /* ¹Ø MOE£¬Í¨µÀ²»ÔÙÊä³ö */
+            /* ä»å¼€åˆ°åœï¼šåªå…³é€šé“ï¼Œä¸åŠ¨ CENï¼Œä¿è¯è®¡æ•°å™¨ç»§ç»­è·‘ã€æ›´æ–°ä¸­æ–­ç»§ç»­è§¦å‘ */
+            TIM_CCxChannelCmd(TIM1, TIM_CHANNEL_1, TIM_CCx_DISABLE);            /* å…³ U ç›¸ä¸Šæ¡¥ */
+            TIM_CCxChannelCmd(TIM1, TIM_CHANNEL_2, TIM_CCx_DISABLE);            /* å…³ V ç›¸ä¸Šæ¡¥ */
+            TIM_CCxChannelCmd(TIM1, TIM_CHANNEL_3, TIM_CCx_DISABLE);            /* å…³ W ç›¸ä¸Šæ¡¥ */
+            __HAL_TIM_MOE_DISABLE(&htim1);                             /* å…³ MOEï¼Œé€šé“ä¸å†è¾“å‡º */
         }
 
 				
-        /* °ÑÏÂÇÅµçÆ½Ğ´Èë GPIO£¬°ÑÉÏÇÅÕ¼¿Õ±ÈĞ´Èë CCR */
-        LowerBridageCtrl(UL_Level, VL_Level, WL_Level);                         /* ÏÂÇÅ GPIO ¿ØÖÆ */
-        UpperBridageCtrl(UH_DutyCycle, VH_DutyCycle, WH_DutyCycle);             /* ÉÏÇÅ PWM Õ¼¿Õ±È */
+        /* æŠŠä¸‹æ¡¥ç”µå¹³å†™å…¥ GPIOï¼ŒæŠŠä¸Šæ¡¥å ç©ºæ¯”å†™å…¥ CCR */
+        LowerBridageCtrl(UL_Level, VL_Level, WL_Level);                         /* ä¸‹æ¡¥ GPIO æ§åˆ¶ */
+        UpperBridageCtrl(UH_DutyCycle, VH_DutyCycle, WH_DutyCycle);             /* ä¸Šæ¡¥ PWM å ç©ºæ¯” */
     }
 
 		
-		//HALLµÄ¶¨Ê±Æ÷TIM5¸üĞÂÖĞ¶ÏµÄ¼ÆÊı
+		//HALLçš„å®šæ—¶å™¨TIM5æ›´æ–°ä¸­æ–­çš„è®¡æ•°
     if (htim->Instance == TIM5)
     {
 			
-        HallTIMUpdateCnt++;       /* TIM5£¨»ô¶û²¶»ñ£©¸üĞÂÖĞ¶Ï¼ÆÊı£¨10msÀÛ¼ÓÒ»´Î£©£¬HALL²¶»ñÊ±Ëã×ªËÙÓÃ */
+        HallTIMUpdateCnt++;       /* TIM5ï¼ˆéœå°”æ•è·ï¼‰æ›´æ–°ä¸­æ–­è®¡æ•°ï¼ˆ10msç´¯åŠ ä¸€æ¬¡ï¼‰ï¼ŒHALLæ•è·æ—¶ç®—è½¬é€Ÿç”¨ */
 			
     }
+}
+
+/**
+ * @brief       æŒ‰é”®æ‰«æå‡½æ•°
+ * @note        è¯¥å‡½æ•°æœ‰å“åº”ä¼˜å…ˆçº§(åŒæ—¶æŒ‰ä¸‹å¤šä¸ªæŒ‰é”®): WK_UP > KEY2 > KEY1 > KEY0!!
+ * @param       mode:0 / 1, å…·ä½“å«ä¹‰å¦‚ä¸‹:
+ *   @arg       0,  ä¸æ”¯æŒè¿ç»­æŒ‰(å½“æŒ‰é”®æŒ‰ä¸‹ä¸æ”¾æ—¶, åªæœ‰ç¬¬ä¸€æ¬¡è°ƒç”¨ä¼šè¿”å›é”®å€¼,
+ *                  å¿…é¡»æ¾å¼€ä»¥å, å†æ¬¡æŒ‰ä¸‹æ‰ä¼šè¿”å›å…¶ä»–é”®å€¼)
+ *   @arg       1,  æ”¯æŒè¿ç»­æŒ‰(å½“æŒ‰é”®æŒ‰ä¸‹ä¸æ”¾æ—¶, æ¯æ¬¡è°ƒç”¨è¯¥å‡½æ•°éƒ½ä¼šè¿”å›é”®å€¼)
+ * @retval      é”®å€¼, å®šä¹‰å¦‚ä¸‹:
+ *              KEY0_PRES, 1, KEY0æŒ‰ä¸‹
+ *              KEY1_PRES, 2, KEY1æŒ‰ä¸‹
+ *              KEY2_PRES, 3, KEY2æŒ‰ä¸‹
+ *              WKUP_PRES, 4, WKUPæŒ‰ä¸‹
+ */
+uint8_t key_scan(uint8_t mode)
+{
+    static uint8_t key_up = 1;  /* æŒ‰é”®æŒ‰æ¾å¼€æ ‡å¿— */
+    uint8_t keyval = 0;
+
+    if (mode) key_up = 1;       /* æ”¯æŒè¿æŒ‰ */
+
+    if (key_up && (KEY0 == 0 || KEY1 == 0 || KEY2 == 0))  /* æŒ‰é”®æ¾å¼€æ ‡å¿—ä¸º1, ä¸”æœ‰ä»»æ„ä¸€ä¸ªæŒ‰é”®æŒ‰ä¸‹äº† */
+    {
+        HAL_Delay(10);          /* å»æŠ–åŠ¨ */
+        key_up = 0;
+
+        if (KEY0 == 0)  keyval = KEY0_PRES;
+
+        if (KEY1 == 0)  keyval = KEY1_PRES;
+
+        if (KEY2 == 0)  keyval = KEY2_PRES;
+
+    }
+    else if (KEY0 == 1 && KEY1 == 1 && KEY2 == 1)         /* æ²¡æœ‰ä»»ä½•æŒ‰é”®æŒ‰ä¸‹, æ ‡è®°æŒ‰é”®æ¾å¼€ */
+    {
+        key_up = 1;
+    }
+
+    return keyval;              /* è¿”å›é”®å€¼ */
 }

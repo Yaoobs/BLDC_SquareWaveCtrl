@@ -24,6 +24,7 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "BLDC_MC.h"
+#include "os.h"
 
 /* USER CODE END Includes */
 
@@ -92,23 +93,12 @@ int main(void)
   MX_TIM5_Init();
   /* USER CODE BEGIN 2 */
 
-  
-	/* 1. 初始化 Simulink 模型状态 */
 	BLDC_MC_initialize();
+	os_init();
 
-	/* 2. 设置目标转速（示例，正转 1000 rpm；0 为停止，负值为反转） */
 	TargetSpd = 0;
 
-	/* 3. 启动 TIM1 计数 + 更新中断（输出仍由 os.c 按 SD_MosCtr 控制） */
-	HAL_TIM_Base_Start_IT(&htim1);
 
-	/* 4. 启动三路霍尔输入捕获 */
-	HAL_TIM_IC_Start_IT(&htim5, TIM_CHANNEL_1);
-	HAL_TIM_IC_Start_IT(&htim5, TIM_CHANNEL_2);
-	HAL_TIM_IC_Start_IT(&htim5, TIM_CHANNEL_3);
-
-	/* 5. 使能 TIM5 更新中断，供 10 ms 溢出计数使用 */
-	__HAL_TIM_ENABLE_IT(&htim5, TIM_IT_UPDATE);
 
   /* USER CODE END 2 */
 
@@ -116,6 +106,16 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
+	  uint8_t key;
+	  key = key_scan(0);
+      if(key == KEY0_PRES)                /* 按下KEY0速度目标值++ */
+		{
+			TargetSpd += 1000;  
+		}  else if(key == KEY1_PRES)           /* 按下KEY1速度目标值-- */
+        {
+			TargetSpd -= 1000; 
+		}
+	  
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
