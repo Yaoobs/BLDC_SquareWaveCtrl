@@ -640,8 +640,8 @@ I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_pwr.h)(0x6B0A66BC)
 I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_pwr_ex.h)(0x6B0A66BC)
 I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim.h)(0x6B0A66BC)
 I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim_ex.h)(0x6B0A66BC)
-F (..\Core\PeripheralSrc\os.c)(0x6B0FFE3F)(--c99 -c --cpu Cortex-M4.fp -g -O3 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I ../Drivers/CMSIS/Include -I ..\Core\PeripheralInc -I ..\Algorithm\BLDC_MC\BLDC_MC_ert_rtw-I.\RTE\_BLDC_SquareWaveCtrl-ID:\Keil_v5\ARM\PACK\ARM\CMSIS\5.0.1\CMSIS\Include-ID:\Keil_v5\ARM\PACK\Keil\STM32F4xx_DFP\2.8.0\Drivers\CMSIS\Device\ST\STM32F4xx\Include-D__UVISION_VERSION="524" -D_RTE_ -DSTM32F407xx -DUSE_HAL_DRIVER -DSTM32F407xx-o bldc_squarewavectrl\os.o --omf_browse bldc_squarewavectrl\os.crf --depend bldc_squarewavectrl\os.d)
-I (..\Core\PeripheralInc\os.h)(0x6B0FFD5B)
+F (..\Core\PeripheralSrc\os.c)(0x6B1005A7)(--c99 -c --cpu Cortex-M4.fp -g -O3 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I ../Drivers/CMSIS/Include -I ..\Core\PeripheralInc -I ..\Algorithm\BLDC_MC\BLDC_MC_ert_rtw-I.\RTE\_BLDC_SquareWaveCtrl-ID:\Keil_v5\ARM\PACK\ARM\CMSIS\5.0.1\CMSIS\Include-ID:\Keil_v5\ARM\PACK\Keil\STM32F4xx_DFP\2.8.0\Drivers\CMSIS\Device\ST\STM32F4xx\Include-D__UVISION_VERSION="524" -D_RTE_ -DSTM32F407xx -DUSE_HAL_DRIVER -DSTM32F407xx-o bldc_squarewavectrl\os.o --omf_browse bldc_squarewavectrl\os.crf --depend bldc_squarewavectrl\os.d)
+I (..\Core\PeripheralInc\os.h)(0x6B1004ED)
 I (../Core/Inc/main.h)(0x6B0FE8F1)
 I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h)(0x6B0A66BC)
 I (../Core/Inc/stm32f4xx_hal_conf.h)(0x6B0FE41A)
@@ -673,6 +673,9 @@ I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_pwr_ex.h)(0x6B0A66BC)
 I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim.h)(0x6B0A66BC)
 I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim_ex.h)(0x6B0A66BC)
 I (../Core/Inc/tim.h)(0x6B0FE8F0)
+I (..\Algorithm\BLDC_MC\BLDC_MC_ert_rtw\BLDC_MC.h)(0x6AB7AE92)
+I (..\Algorithm\BLDC_MC\BLDC_MC_ert_rtw\rtwtypes.h)(0x6AB7AE92)
+I (..\Algorithm\BLDC_MC\BLDC_MC_ert_rtw\zero_crossing_types.h)(0x6AB7AE92)
 F (..\Algorithm\BLDC_MC\BLDC_MC_ert_rtw\BLDC_MC.c)(0x6AB7AE92)(--c99 -c --cpu Cortex-M4.fp -g -O3 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I ../Drivers/CMSIS/Include -I ..\Core\PeripheralInc -I ..\Algorithm\BLDC_MC\BLDC_MC_ert_rtw-I.\RTE\_BLDC_SquareWaveCtrl-ID:\Keil_v5\ARM\PACK\ARM\CMSIS\5.0.1\CMSIS\Include-ID:\Keil_v5\ARM\PACK\Keil\STM32F4xx_DFP\2.8.0\Drivers\CMSIS\Device\ST\STM32F4xx\Include-D__UVISION_VERSION="524" -D_RTE_ -DSTM32F407xx -DUSE_HAL_DRIVER -DSTM32F407xx-o bldc_squarewavectrl\bldc_mc.o --omf_browse bldc_squarewavectrl\bldc_mc.crf --depend bldc_squarewavectrl\bldc_mc.d)
 I (..\Algorithm\BLDC_MC\BLDC_MC_ert_rtw\BLDC_MC.h)(0x6AB7AE92)
 I (..\Algorithm\BLDC_MC\BLDC_MC_ert_rtw\rtwtypes.h)(0x6AB7AE92)

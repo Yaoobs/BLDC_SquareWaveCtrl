@@ -32,3 +32,6 @@ bldc_squarewavectrl\os.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_pwr_
 bldc_squarewavectrl\os.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim.h
 bldc_squarewavectrl\os.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim_ex.h
 bldc_squarewavectrl\os.o: ../Core/Inc/tim.h
+bldc_squarewavectrl\os.o: ..\Algorithm\BLDC_MC\BLDC_MC_ert_rtw\BLDC_MC.h
+bldc_squarewavectrl\os.o: ..\Algorithm\BLDC_MC\BLDC_MC_ert_rtw\rtwtypes.h
+bldc_squarewavectrl\os.o: ..\Algorithm\BLDC_MC\BLDC_MC_ert_rtw\zero_crossing_types.h

@@ -54,7 +54,7 @@ void MX_GPIO_Init(void)
   HAL_GPIO_WritePin(SD_CTR_GPIO_Port, SD_CTR_Pin, GPIO_PIN_RESET);
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOB, M1_PWM_UL_Pin|M1_PWM_VL_Pin|M1_PWM_WL_Pin, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(GPIOB, M1_GPIO_UL_Pin|M1_GPIO_VL_Pin|M1_GPIO_WL_Pin, GPIO_PIN_RESET);
 
   /*Configure GPIO pin : SD_CTR_Pin */
   GPIO_InitStruct.Pin = SD_CTR_Pin;
@@ -63,8 +63,8 @@ void MX_GPIO_Init(void)
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
   HAL_GPIO_Init(SD_CTR_GPIO_Port, &GPIO_InitStruct);
 
-  /*Configure GPIO pins : M1_PWM_UL_Pin M1_PWM_VL_Pin M1_PWM_WL_Pin */
-  GPIO_InitStruct.Pin = M1_PWM_UL_Pin|M1_PWM_VL_Pin|M1_PWM_WL_Pin;
+  /*Configure GPIO pins : M1_GPIO_UL_Pin M1_GPIO_VL_Pin M1_GPIO_WL_Pin */
+  GPIO_InitStruct.Pin = M1_GPIO_UL_Pin|M1_GPIO_VL_Pin|M1_GPIO_WL_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
