@@ -111,6 +111,8 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 {
     if (htim->Instance == TIM1)
     {
+        static uint8_t sd_mos_ctr_prev = 0;                             /* 上一拍的桥驱使能状态 */
+
         PWMUpdateCnt++;                                                 /* PWM更新中断计数 */
 
         /* 读取三路霍尔电平，供 Task_PWMInterrup() 使用 */
@@ -129,9 +131,14 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
         /* 根据 SD_MosCtr 切换 PWM 通道输出 */
         if (SD_MosCtr == 1)
         {
-            /* 从停到开的瞬间：CNT 归零 + 立即更新 */
-            __HAL_TIM_SET_COUNTER(&htim1, 0);                          /* CNT 清零，从周期起点开始 */
-            HAL_TIM_GenerateEvent(&htim1, TIM_EVENTSOURCE_UPDATE);     /* 立刻产生一次“更新”事件，把预装载的 CCR 搬到影子寄存器，让新占空比马上生效 */
+            /* 只在“停 -> 开”的瞬间强制更新一次。
+               不能在每次更新中断里都调用 HAL_TIM_GenerateEvent(UG)：UG 会再次置位 UIF，
+               中断返回后立刻重入，形成 TIM1 中断风暴，主循环和 SysTick 全部被饿死。 */
+            if (sd_mos_ctr_prev == 0)
+            {
+                __HAL_TIM_SET_COUNTER(&htim1, 0);                      /* CNT 清零，从周期起点开始 */
+                HAL_TIM_GenerateEvent(&htim1, TIM_EVENTSOURCE_UPDATE); /* 立刻把预装载的 CCR 搬到影子寄存器 */
+            }
 
             /* 使能三个 PWM 主输出通道 */
             TIM_CCxChannelCmd(TIM1, TIM_CHANNEL_1, TIM_CCx_ENABLE);             /* U 相上桥 */
@@ -147,6 +154,8 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
             TIM_CCxChannelCmd(TIM1, TIM_CHANNEL_3, TIM_CCx_DISABLE);            /* 关 W 相上桥 */
             __HAL_TIM_MOE_DISABLE(&htim1);                             /* 关 MOE，通道不再输出 */
         }
+
+        sd_mos_ctr_prev = SD_MosCtr;                                   /* 记录本拍状态，供下一拍判断停->开 */
 
 				
         /* 把下桥电平写入 GPIO，把上桥占空比写入 CCR */
@@ -186,7 +195,7 @@ uint8_t key_scan(uint8_t mode)
 
     if (key_up && (KEY0 == 0 || KEY1 == 0 || KEY2 == 0))  /* 按键松开标志为1, 且有任意一个按键按下了 */
     {
-        HAL_Delay(10);          /* 去抖动 */
+        HAL_Delay(10);           /* 去抖动 */
         key_up = 0;
 
         if (KEY0 == 0)  keyval = KEY0_PRES;

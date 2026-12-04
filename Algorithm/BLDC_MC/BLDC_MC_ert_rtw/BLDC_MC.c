@@ -91,16 +91,16 @@ uint8_T SD_MosCtr;                     /* '<S10>/BLDCMode' */
 real32_T CFG_MC_DebugDutyCyle = 0.0F;  /* Variable: CFG_MC_DebugDutyCyle
                                         * Referenced by: '<S18>/Constant11'
                                         */
-real32_T CFG_MC_Kd = 0.0F;             /* Variable: CFG_MC_Kd
+real32_T CFG_MC_Kd = 0.0005F;             /* Variable: CFG_MC_Kd
                                         * Referenced by: '<S18>/Constant2'
                                         */
 real32_T CFG_MC_Ki = 0.001F;           /* Variable: CFG_MC_Ki
                                         * Referenced by: '<S18>/Constant1'
                                         */
-real32_T CFG_MC_Kp = 0.001F;           /* Variable: CFG_MC_Kp
+real32_T CFG_MC_Kp = 0.015F;           /* Variable: CFG_MC_Kp
                                         * Referenced by: '<S18>/Constant'
                                         */
-real32_T CFG_MC_PID_RateLim = 1.0E-5F; /* Variable: CFG_MC_PID_RateLim
+real32_T CFG_MC_PID_RateLim = 1.0E-4F; /* Variable: CFG_MC_PID_RateLim
                                         * Referenced by: '<S18>/Constant13'
                                         */
 real32_T CFG_MC_SpdFilter = 0.02F;     /* Variable: CFG_MC_SpdFilter

@@ -19,12 +19,14 @@
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
 #include "tim.h"
+#include "usart.h"
 #include "gpio.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "BLDC_MC.h"
 #include "os.h"
+#include "debug.h"
 
 /* USER CODE END Includes */
 
@@ -46,6 +48,7 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
+static float debug_target_spd = 0.0f;
 
 /* USER CODE END PV */
 
@@ -91,6 +94,7 @@ int main(void)
   MX_GPIO_Init();
   MX_TIM1_Init();
   MX_TIM5_Init();
+  MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
 
 	BLDC_MC_initialize();
@@ -98,7 +102,13 @@ int main(void)
 
 	TargetSpd = 0;
 
-
+#if DEBUG_ENABLE                                                /* 开启调试*/
+    debug_init();                                               /* PID调试初始化*/
+    debug_send_motorcode(BLDC_MOTOR );                          /* 直流无刷电机 */
+    debug_send_motorstate(IDLE_STATE);                          /* 电机空闲 */
+    /* 初始化同步数据（选择第x组PIDX,目标速度地址,P,I,D参数）到上位机 */
+    debug_send_initdata(TYPE_PID1,(float*)(&debug_target_spd),CFG_MC_Kp,CFG_MC_Ki,CFG_MC_Kd);/* 速度环PID参数（PID1）*/
+#endif
 
   /* USER CODE END 2 */
 
@@ -107,14 +117,52 @@ int main(void)
   while (1)
   {
 	  uint8_t key;
+	  uint8_t debug_cmd = 0;                   /* 存放上位机指令 */
 	  key = key_scan(0);
-      if(key == KEY0_PRES)                /* ����KEY0�ٶ�Ŀ��ֵ++ */
+      if(key == KEY0_PRES)                /* ����KEY0�ٶ�Ŀ��ֵ++ */
 		{
-			TargetSpd += 1000;  
-		}  else if(key == KEY1_PRES)           /* ����KEY1�ٶ�Ŀ��ֵ-- */
+			debug_target_spd  += 500;  
+		}  else if(key == KEY1_PRES)           /* ����KEY1�ٶ�Ŀ��ֵ-- */
         {
-			TargetSpd -= 1000; 
+			debug_target_spd  -= 500; 
 		}
+		
+#if DEBUG_ENABLE
+        /* Debug发送部分 */
+        /* 主要显示参数 */
+//        debug_send_valtage(0);              /* 发送电压 */
+        debug_send_speed(ActualSpd);                      /* 发送速度 */
+//        debug_send_temp(50,0);               /* 发送电机温度、驱动板温度 */
+//        debug_send_current(0,0,0); /* 发送电流 */
+        /* 电流波形和速度波形 */
+        debug_send_wave_data(1,(int16_t)ActualSpd);       /* 选择通道1 发送实际速度 */
+        debug_send_wave_data(2,(int16_t)TargetSpd);            /* 选择通道2 发送实际速度 */
+//        debug_send_wave_data(3,0);                     /* 选择通道3 发送实际电流U */
+//        debug_send_wave_data(4,0);                     /* 选择通道4 发送实际电流V */
+//        debug_send_wave_data(5,0);                     /* 选择通道5 发送实际电流W */
+//        debug_send_wave_data(6,0);                     /* 选择通道6 发送实际母线电流 */
+        /* Debug接收部分 */
+        debug_receive_pid(TYPE_PID1,(float*)&CFG_MC_Kp,/* 查询接收PID助手的PID1参数 */
+                          (float*)&CFG_MC_Ki,(float*)&CFG_MC_Kd);
+		 /* 建议加限幅/斜率，防止上位机直接给一个大速度 */
+//		debug_set_point_range(3000.0f, -3000.0f, 65535.0f);
+        debug_cmd = debug_receive_ctrl_code();                      /* 读取命令 */
+        if(debug_cmd == HALT_CODE)                                  /* 停机 */
+        {
+            debug_target_spd  = 0;
+        }
+        else if(debug_cmd == RUN_CODE)                              /* 运行 */
+        {
+            debug_target_spd  = 500;  
+            debug_send_motorstate(RUN_STATE);                       /* 电机运行 */
+        }
+        else if (debug_cmd == BREAKED)                              /* 刹车（电机停止 点击电机运行才可解除） */
+        {
+            debug_target_spd  = 0;
+            debug_send_motorstate(BREAKED_STATE);                   /* 电机刹车 */
+        }
+#endif
+		 TargetSpd = (int16_T)debug_target_spd;
 	  
     /* USER CODE END WHILE */
 
