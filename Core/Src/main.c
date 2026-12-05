@@ -18,6 +18,8 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
+#include "adc.h"
+#include "dma.h"
 #include "tim.h"
 #include "usart.h"
 #include "gpio.h"
@@ -71,6 +73,9 @@ int main(void)
 {
 
   /* USER CODE BEGIN 1 */
+	uint8_t key,t;
+	float current[3] = {0.0f};
+	float current_lpf[4] = {0.0f};           /* 存放三相电流以及母线电流 */
 
   /* USER CODE END 1 */
 
@@ -87,14 +92,18 @@ int main(void)
   SystemClock_Config();
 
   /* USER CODE BEGIN SysInit */
+	HAL_Delay(168);  
 
   /* USER CODE END SysInit */
 
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
+  MX_DMA_Init();
   MX_TIM1_Init();
   MX_TIM5_Init();
   MX_USART1_UART_Init();
+  MX_ADC1_Init();
+  MX_TIM6_Init();
   /* USER CODE BEGIN 2 */
 
 	BLDC_MC_initialize();
@@ -116,13 +125,35 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-	  uint8_t key;
+
+	  t++;
+       if(t % 20 == 0)
+       {
+            /* 三相电流计算 */
+            current[0] = adc_amp_un[0]* ADC2CURT;/*U*/
+            current[1] = adc_amp_un[1]* ADC2CURT;/*V*/
+            current[2] = adc_amp_un[2]* ADC2CURT;/*W*/
+
+            /*一阶数字滤波 滤波系数0.1 用于显示*/
+            FirstOrderRC_LPF(current_lpf[0],current[0],0.1f);
+            FirstOrderRC_LPF(current_lpf[1],current[1],0.1f);
+            FirstOrderRC_LPF(current_lpf[2],current[2],0.1f);
+            FirstOrderRC_LPF(current_lpf[3],adc_amp_bus,0.1f); 
+		    if(ActualSpd == 0)                  /* 停机的电流显示 */
+            {
+                current_lpf[0]=0;
+                current_lpf[1]=0;
+                current_lpf[2]=0;
+                current_lpf[3]=0;
+            }
+		   
+		}
 	  uint8_t debug_cmd = 0;                   /* 存放上位机指令 */
 	  key = key_scan(0);
-      if(key == KEY0_PRES)                /* ����KEY0�ٶ�Ŀ��ֵ++ */
+      if(key == KEY0_PRES)                /* 按下KEY0目标速度值++ */
 		{
 			debug_target_spd  += 500;  
-		}  else if(key == KEY1_PRES)           /* ����KEY1�ٶ�Ŀ��ֵ-- */
+		}  else if(key == KEY1_PRES)           /* 按下KEY1目标速度值-- */
         {
 			debug_target_spd  -= 500; 
 		}
@@ -130,17 +161,17 @@ int main(void)
 #if DEBUG_ENABLE
         /* Debug发送部分 */
         /* 主要显示参数 */
-//        debug_send_valtage(0);              /* 发送电压 */
+		debug_send_valtage(g_adc_val[0] * ADC2VBUS);                  /* 发送电压*/
         debug_send_speed(ActualSpd);                      /* 发送速度 */
-//        debug_send_temp(50,0);               /* 发送电机温度、驱动板温度 */
-//        debug_send_current(0,0,0); /* 发送电流 */
+		debug_send_temp(50,get_temp(g_adc_val[1]));                   /* 发送电机温度、驱动板温度*/
+		debug_send_current((float)(current_lpf[0]/1000),(float)(current_lpf[1]/1000),(float)(current_lpf[2]/1000));/*发送电流*/
         /* 电流波形和速度波形 */
         debug_send_wave_data(1,(int16_t)ActualSpd);       /* 选择通道1 发送实际速度 */
         debug_send_wave_data(2,(int16_t)TargetSpd);            /* 选择通道2 发送实际速度 */
-//        debug_send_wave_data(3,0);                     /* 选择通道3 发送实际电流U */
-//        debug_send_wave_data(4,0);                     /* 选择通道4 发送实际电流V */
-//        debug_send_wave_data(5,0);                     /* 选择通道5 发送实际电流W */
-//        debug_send_wave_data(6,0);                     /* 选择通道6 发送实际母线电流 */
+		debug_send_wave_data(3,current_lpf[0]);                         /* 选择通道3 发送实际电流U */
+        debug_send_wave_data(4,current_lpf[1]);                         /* 选择通道4 发送实际电流V */
+        debug_send_wave_data(5,current_lpf[2]);                         /* 选择通道5 发送实际电流W */
+        debug_send_wave_data(7,current_lpf[3]);                         /* 选择通道7 发送实际电流 */
         /* Debug接收部分 */
         debug_receive_pid(TYPE_PID1,(float*)&CFG_MC_Kp,/* 查询接收PID助手的PID1参数 */
                           (float*)&CFG_MC_Ki,(float*)&CFG_MC_Kd);

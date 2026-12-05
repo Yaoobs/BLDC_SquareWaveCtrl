@@ -65,6 +65,16 @@ void Error_Handler(void);
 #define KEY2_GPIO_Port GPIOE
 #define SD_CTR_Pin GPIO_PIN_10
 #define SD_CTR_GPIO_Port GPIOF
+#define ADC_Temp_Pin GPIO_PIN_0
+#define ADC_Temp_GPIO_Port GPIOA
+#define ADC_Voltage_W_Pin GPIO_PIN_3
+#define ADC_Voltage_W_GPIO_Port GPIOA
+#define ADC_Voltage_V_Pin GPIO_PIN_6
+#define ADC_Voltage_V_GPIO_Port GPIOA
+#define ADC_Voltage_U_Pin GPIO_PIN_0
+#define ADC_Voltage_U_GPIO_Port GPIOB
+#define ADC_Current_Pin GPIO_PIN_1
+#define ADC_Current_GPIO_Port GPIOB
 #define HALL_U_Pin GPIO_PIN_10
 #define HALL_U_GPIO_Port GPIOH
 #define HALL_V_Pin GPIO_PIN_11
